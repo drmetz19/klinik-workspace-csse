@@ -11,13 +11,20 @@
     "test:watch": "vitest",
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx scripts/seed.ts",
-    "smoke": "tsx scripts/smoke.ts"
+    "smoke": "tsx scripts/smoke.ts",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "import:identities": "tsx scripts/import-supabase-identities.ts",
+    "storage:backup": "tsx scripts/backup-supabase-storage.ts",
+    "storage:to-r2": "tsx scripts/upload-storage-to-r2.ts"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",
+    "@opennextjs/cloudflare": "1.20.19",
     "bcryptjs": "^3.0.3",
     "material-symbols": "^0.47.5",
-    "next": "^16.3.8",
+    "next": "^16.4.6",
     "nodemailer": "^10.0.13",
     "postgres": "^3.4.9",
     "qrcode": "^1.5.4",
@@ -35,6 +42,7 @@
     "playwright-core": "^1.63.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
-    "vitest": "^5.0.3"
+    "vitest": "^5.0.3",
+    "wrangler": "4.169.0"
   }
 }

@@ -3,7 +3,7 @@
 Mini app **document governance** untuk pilot Legal/Perizinan: registry dokumen di atas Google Drive, izin per level L1–5, permintaan akses, pencarian filter & Ask AI, Command Center, dan audit append-only.
 
 - PRD MVP: `plans/prd-csse-workspace.md` · Plan 12 fase: `plans/csse-workspace.md` · PRD fondasi: `plans/PRD_foundation_v0.2.md`
-- Go-live: `SETUP-PRODUKSI.md`
+- Go-live: `SETUP-PRODUKSI.md` · Pindah ke Neon + Cloudflare: `docs/pindah-cloudflare.md`
 
 ## Arsitektur singkat
 ```
@@ -14,7 +14,7 @@ UI (Next.js App Router, server components + form HTML)
       approve_access_request, reject_access_request, list_pending_approvals, get_audit_history
       → Permission engine (src/server/permissions) + RLS Postgres (csse_can_view_document)
       → AI orchestrator (src/server/ai) → provider adapter (anthropic | mock | none)
-      → Integration adapters: identity (supabase | local), drive (google | mock), email (outbox)
+      → Integration adapters: identity (native | supabase | local), storage (r2 | supabase), drive (google | mock), email (outbox)
 ```
 
 ## Menjalankan lokal

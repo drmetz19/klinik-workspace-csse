@@ -17,7 +17,7 @@ export interface GoogleCallbackParams {
 }
 
 export interface IdentityProvider {
-  readonly name: 'local' | 'supabase'
+  readonly name: 'local' | 'supabase' | 'native'
   verifyPassword(email: string, password: string): Promise<boolean>
   setPassword(email: string, password: string): Promise<void>
   googleAuthorizeUrl(p: GoogleStartParams): string

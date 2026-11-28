@@ -1,8 +1,9 @@
 import { config } from '../../config'
 import { ServiceError } from '../../errors'
+import { r2StorageAdapter } from './r2'
 
 /**
- * Penyimpanan berkas dokumen yang diunggah (Supabase Storage, bucket privat).
+ * Penyimpanan berkas dokumen yang diunggah (bucket privat): Cloudflare R2 (STORAGE_PROVIDER=r2) atau Supabase Storage (lama).
  * Hanya server CSSE yang memegang service role key; browser hanya menerima URL bertanda tangan
  * berumur pendek yang dikeluarkan SETELAH izin diperiksa.
  */
@@ -101,7 +102,8 @@ export const mockStorageAdapter: StorageAdapter & { put(path: string, info: Stor
 let override: StorageAdapter | null = null
 
 export function storageAdapter(): StorageAdapter {
-  return override ?? supabaseStorageAdapter
+  if (override) return override
+  return config.storage.provider === 'r2' ? r2StorageAdapter : supabaseStorageAdapter
 }
 
 export function setStorageAdapterForTest(a: StorageAdapter | null) {
