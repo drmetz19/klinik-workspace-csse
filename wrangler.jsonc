@@ -15,7 +15,7 @@
   // Postgres (Neon now, VPS later) through Hyperdrive. Create it with
   //   wrangler hyperdrive create workspacedrmetz-db --connection-string="<Neon direct URL>"
   // and paste the returned id here.
-  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "REPLACE_WITH_HYPERDRIVE_ID" }],
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "b8daaa01ec4a438888204e3b1509d63e" }],
   // Uploaded documents (old Supabase Storage bucket `csse-documents`, same object paths). Private.
   "r2_buckets": [{ "binding": "CSSE_DOCUMENTS", "bucket_name": "workspacedrmetz-documents" }],
   "triggers": { "crons": ["0 19 * * *", "0 20 * * *"] },
