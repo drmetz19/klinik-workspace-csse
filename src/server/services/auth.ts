@@ -17,7 +17,7 @@ export interface LoginResult {
   expiresAt: Date
 }
 
-const GOOGLE_ONLY_ROLES = new Set(['OWNER', 'GM'])
+const googleOnly = (role: string) => config.auth.googleOnlyRoles.has(role)
 
 async function reject(email: string, method: Method, reason: string, user: UserRow | null, code: ConstructorParameters<typeof ServiceError>[0], message: string): Promise<never> {
   await recordAudit({
@@ -40,7 +40,7 @@ async function gate(emailRaw: string, method: Method): Promise<UserRow> {
   if (!user) return reject(email, method, 'NOT_INVITED', null, 'NOT_INVITED', 'Email ini belum diundang ke CSSE. Hubungi Owner/Admin.')
   if (user.status === 'DEACTIVATED')
     return reject(email, method, 'DEACTIVATED', user, 'DEACTIVATED', 'Akun dinonaktifkan. Hubungi Owner/Admin.')
-  if (method === 'PASSWORD' && GOOGLE_ONLY_ROLES.has(user.role_id))
+  if (method === 'PASSWORD' && googleOnly(user.role_id))
     return reject(email, method, 'METHOD_NOT_ALLOWED', user, 'METHOD_NOT_ALLOWED', 'Akun Owner/GM wajib masuk dengan Google.')
   return user
 }
@@ -126,7 +126,7 @@ export async function issueAuthToken(userId: string, purpose: 'INVITE' | 'RESET_
 export async function requestPasswordReset(emailRaw: string) {
   const email = normalizeEmail(emailRaw)
   const user = await findUserByEmail(db(), email)
-  const eligible = user && user.status !== 'DEACTIVATED' && !GOOGLE_ONLY_ROLES.has(user.role_id)
+  const eligible = user && user.status !== 'DEACTIVATED' && !googleOnly(user.role_id)
   await recordAudit({
     actorUserId: user?.user_id ?? null,
     actorEmail: email,
@@ -150,7 +150,7 @@ export async function completePasswordToken(token: string, newPassword: string) 
   const [row] = await db()<{ user_id: string; purpose: string; email: string; status: string; role_id: string }[]>`
     select t.user_id, t.purpose, u.email, u.status, u.role_id from auth_tokens t join users u on u.user_id = t.user_id
     where t.token_hash = ${sha256(token ?? '')} and t.used_at is null and t.expires_at > now()`
-  if (!row || row.status === 'DEACTIVATED' || GOOGLE_ONLY_ROLES.has(row.role_id))
+  if (!row || row.status === 'DEACTIVATED' || googleOnly(row.role_id))
     throw new ServiceError('INVALID_TOKEN', 'Tautan tidak valid atau sudah kedaluwarsa.')
   const claimed = await db()`update auth_tokens set used_at = now() where token_hash = ${sha256(token)} and used_at is null returning 1`
   if (!claimed.length) throw new ServiceError('INVALID_TOKEN', 'Tautan tidak valid atau sudah kedaluwarsa.')

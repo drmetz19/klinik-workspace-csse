@@ -105,6 +105,16 @@ describe('login password', () => {
     await expect(loginWithPassword('own@drmetz.test', 'rahasia-123')).rejects.toMatchObject({ code: 'METHOD_NOT_ALLOWED' })
   })
 
+  it('GOOGLE_ONLY_ROLES="" lets Owner sign in with a password', async () => {
+    await createUser({ role: 'OWNER', email: 'own2@drmetz.test', password: 'rahasia-123' })
+    process.env.GOOGLE_ONLY_ROLES = ''
+    try {
+      await expect(loginWithPassword('own2@drmetz.test', 'rahasia-123')).resolves.toMatchObject({ user: { email: 'own2@drmetz.test' } })
+    } finally {
+      delete process.env.GOOGLE_ONLY_ROLES
+    }
+  })
+
   it('Password salah → LOGIN_FAILED; setelah 5x akun terkunci, password benar pun ditolak', async () => {
     await createUser({ email: 'c@drmetz.test', password: 'benar-12345' })
     for (let i = 0; i < 5; i++) {
