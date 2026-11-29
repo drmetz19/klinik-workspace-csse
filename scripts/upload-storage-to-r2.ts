@@ -9,6 +9,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { spawnSync } from 'node:child_process'
+import { EXTENSION_TYPES } from '../src/lib/upload-types'
 
 function parseCsvLine(line: string): string[] {
   const out: string[] = []
@@ -31,7 +32,21 @@ function parseCsvLine(line: string): string[] {
 const out = process.env.OUT_DIR
 const bucket = process.env.R2_BUCKET ?? 'workspacedrmetz-documents'
 if (!out) throw new Error('OUT_DIR must be set')
-const rows = fs.readFileSync(path.join(out, 'storage-manifest.csv'), 'utf8').trim().split('\n').slice(1).filter(Boolean).map(parseCsvLine)
+// With a storage-manifest.csv (pnpm storage:backup) md5s are checked; otherwise (older JSON backup)
+// every file under storage/csse-documents is uploaded with its type taken from the extension.
+function walk(dir: string, base = ''): string[] {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? walk(path.join(dir, e.name), `${base}${e.name}/`) : [`${base}${e.name}`],
+  )
+}
+const manifest = path.join(out, 'storage-manifest.csv')
+const rows: string[][] = fs.existsSync(manifest)
+  ? fs.readFileSync(manifest, 'utf8').trim().split('\n').slice(1).filter(Boolean).map(parseCsvLine)
+  : walk(path.join(out, 'storage', 'csse-documents')).map((p) => {
+      const data = fs.readFileSync(path.join(out, 'storage', 'csse-documents', ...p.split('/')))
+      const ext = p.split('.').pop()?.toLowerCase() ?? ''
+      return ['csse-documents', p, String(data.length), EXTENSION_TYPES[ext] ?? 'application/octet-stream', createHash('md5').update(data).digest('hex')]
+    })
 let ok = 0
 rows.forEach(([srcBucket, objectPath, , type, md5], i) => {
   const file = path.join(out, 'storage', srcBucket, ...objectPath.split('/'))

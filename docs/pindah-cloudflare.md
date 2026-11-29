@@ -26,6 +26,14 @@ $env:ENV_FILE="C:\project ai\backup\workspacedrmetz-supabase.env"; $env:OUT_DIR=
 Plus `vercel-env-names.txt` dan `README.txt` (jumlah baris per tabel, jumlah file).
 
 ## 2. Database baru
+Dipakai (2026-11-29): backup JSON `C:\project ai\backup\workspace-2026-11-27` (terbukti identik dengan
+Supabase live). Neon project `workspacedrmetz` (id `mute-breeze-61560717`), R2 `workspacedrmetz-documents`.
+```powershell
+pnpm db:migrate
+$env:BACKUP_DIR="C:\project ai\backup\workspace-2026-11-27"; pnpm import:json   # tabel Workspace + hash sandi
+$env:OUT_DIR=$env:BACKUP_DIR; pnpm storage:to-r2
+```
+Alternatif bila ada `pg_dump`:
 ```powershell
 # DATABASE_URL = Neon direct connection string
 pnpm db:migrate
