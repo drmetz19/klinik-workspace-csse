@@ -21,8 +21,10 @@ function createClient(url: string, max: number): Sql {
     max,
     prepare: !pooled,
     onnotice: () => {},
-    // Workers: fetch_types needs an extra round trip per client; the types we use are listed below.
-    fetch_types: !onWorkers,
+    // Keep fetch_types on everywhere, Workers included: without it postgres.js cannot parse or
+    // serialize arrays (text[] comes back as "{a,b}", uuid[] params fail with "malformed array
+    // literal"). It costs one small catalog query per client.
+    fetch_types: true,
     types: {
       bigint: postgres.BigInt,
       // kolom `date` dikembalikan apa adanya (YYYY-MM-DD) agar tidak bergeser zona waktu
