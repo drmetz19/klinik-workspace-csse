@@ -26,6 +26,7 @@
     "IDENTITY_PROVIDER": "native",
     "STORAGE_PROVIDER": "r2",
     "DRIVE_PROVIDER": "link",
+    "GOOGLE_ONLY_ROLES": "",
     "APP_URL": "https://workspacedrmetz.projectcuan15.workers.dev"
   },
   "observability": { "enabled": true }

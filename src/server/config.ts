@@ -60,5 +60,10 @@ export const config = {
     resetTokenMinutes: 60,
     /** Password default akun divisi = <NamaDivisi><suffix>, mis. Finance@DrMetz2026. */
     defaultPasswordSuffix: '@DrMetz2026',
+    /** Roles that must sign in with Google. GOOGLE_ONLY_ROLES="" allows password for every role. */
+    get googleOnlyRoles(): Set<string> {
+      const v = process.env.GOOGLE_ONLY_ROLES
+      return new Set((v ?? 'OWNER,GM').split(',').map((r) => r.trim().toUpperCase()).filter(Boolean))
+    },
   },
 }
