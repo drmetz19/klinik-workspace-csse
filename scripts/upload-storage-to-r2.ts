@@ -52,10 +52,11 @@ rows.forEach(([srcBucket, objectPath, , type, md5], i) => {
   const file = path.join(out, 'storage', srcBucket, ...objectPath.split('/'))
   const data = fs.readFileSync(file)
   if (createHash('md5').update(data).digest('hex') !== md5) throw new Error(`md5 mismatch for manifest row ${i + 1}`)
-  const r = spawnSync('npx', ['wrangler', 'r2', 'object', 'put', `${bucket}/${objectPath}`, '--file', file, '--content-type', type, '--remote'], {
-    stdio: ['ignore', 'ignore', 'inherit'],
-    shell: process.platform === 'win32',
-  })
+  // Windows needs a shell for npx.cmd; quote every argument there because paths contain spaces.
+  const win = process.platform === 'win32'
+  const q = (a: string) => (win ? `"${a.replace(/"/g, '\\"')}"` : a)
+  const args = ['wrangler', 'r2', 'object', 'put', `${bucket}/${objectPath}`, '--file', file, '--content-type', type, '--remote'].map(q)
+  const r = spawnSync('npx', args, { stdio: ['ignore', 'ignore', 'inherit'], shell: win })
   if (r.status !== 0) throw new Error(`upload failed for manifest row ${i + 1}`)
   ok++
 })
