@@ -37,7 +37,11 @@ async function reject(email: string, method: Method, reason: string, user: UserR
 async function gate(emailRaw: string, method: Method): Promise<UserRow> {
   const email = normalizeEmail(emailRaw)
   const user = await findUserByEmail(db(), email)
-  if (!user) return reject(email, method, 'NOT_INVITED', null, 'NOT_INVITED', 'Email ini belum diundang ke CSSE. Hubungi Owner/Admin.')
+  if (!user) {
+    // Password login must not reveal whether an email is registered; Google already proved who the caller is.
+    if (method === 'PASSWORD') return reject(email, method, 'NOT_INVITED', null, 'INVALID_CREDENTIALS', 'Email atau password salah.')
+    return reject(email, method, 'NOT_INVITED', null, 'NOT_INVITED', 'Email ini belum diundang ke CSSE. Hubungi Owner/Admin.')
+  }
   if (user.status === 'DEACTIVATED')
     return reject(email, method, 'DEACTIVATED', user, 'DEACTIVATED', 'Akun dinonaktifkan. Hubungi Owner/Admin.')
   if (method === 'PASSWORD' && googleOnly(user.role_id))

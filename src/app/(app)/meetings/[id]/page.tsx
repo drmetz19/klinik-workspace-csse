@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { requireUser } from '@/lib/session'
+import { requireUser, sp as readSearchParams } from '@/lib/session'
 import { guard } from '@/lib/page-guard'
 import { getMeetingDetail } from '@/server/services/meetings'
 import { listUserOptions } from '@/server/services/documents'
@@ -22,7 +22,7 @@ const STATUS_LABEL: Record<string, [string, string]> = {
 export default async function MeetingDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ msg?: string; err?: string }> }) {
   const user = await requireUser()
   const { id } = await params
-  const sp = await searchParams
+  const q = await readSearchParams(searchParams)
   const result = await guard(() => getMeetingDetail(user, id))
   if (!result.ok) return <AccessDenied message={result.message} />
   const { meeting: m, actionItems, canManage } = result.data
@@ -31,7 +31,7 @@ export default async function MeetingDetailPage({ params, searchParams }: { para
 
   return (
     <>
-      <Flash msg={sp.msg} err={sp.err} />
+      <Flash msg={q.get('msg')} err={q.get('err')} />
       <div className="crumbs"><Link href="/meetings">Notulensi Rapat</Link> <Icon name="chevron_right" size={13} /> <span>{m.title}</span></div>
       <div className="page-head">
         <div>

@@ -92,7 +92,8 @@ describe('login password', () => {
   })
 
   it('Email tidak diundang ditolak + audit LOGIN_REJECTED', async () => {
-    await expect(loginWithPassword('asing@gmail.com', 'apapun123')).rejects.toMatchObject({ code: 'NOT_INVITED' })
+    // Same answer as a wrong password, so the form does not reveal which emails are registered.
+    await expect(loginWithPassword('asing@gmail.com', 'apapun123')).rejects.toMatchObject({ code: 'INVALID_CREDENTIALS', message: 'Email atau password salah.' })
     const [a] = await auditActions({ action: 'LOGIN_REJECTED' })
     expect(a.actor_email).toBe('asing@gmail.com')
     expect(a.metadata).toMatchObject({ reason: 'NOT_INVITED', method: 'PASSWORD' })
