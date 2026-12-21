@@ -1,3 +1,4 @@
+import bcrypt from 'bcryptjs'
 import { db } from '../db'
 import { config } from '../config'
 import { recordAudit } from '../audit'
@@ -19,6 +20,9 @@ export interface LoginResult {
 
 const googleOnly = (role: string) => config.auth.googleOnlyRoles.has(role)
 
+/** bcrypt (cost 10, same as real hashes) of a throwaway string; only used to equalize login timing. */
+const DUMMY_BCRYPT_HASH = '$2b$10$Pa4qKUoSjhdF1NS.3A2aX.orgC60XDaCeKI43uD1BskYB3UDAlVum'
+
 async function reject(email: string, method: Method, reason: string, user: UserRow | null, code: ConstructorParameters<typeof ServiceError>[0], message: string): Promise<never> {
   await recordAudit({
     actorUserId: user?.user_id ?? null,
@@ -39,7 +43,11 @@ async function gate(emailRaw: string, method: Method): Promise<UserRow> {
   const user = await findUserByEmail(db(), email)
   if (!user) {
     // Password login must not reveal whether an email is registered; Google already proved who the caller is.
-    if (method === 'PASSWORD') return reject(email, method, 'NOT_INVITED', null, 'INVALID_CREDENTIALS', 'Email atau password salah.')
+    if (method === 'PASSWORD') {
+      // Spend the same bcrypt time as a real wrong password, so response time does not reveal it either.
+      await bcrypt.compare('timing-equalizer', DUMMY_BCRYPT_HASH)
+      return reject(email, method, 'NOT_INVITED', null, 'INVALID_CREDENTIALS', 'Email atau password salah.')
+    }
     return reject(email, method, 'NOT_INVITED', null, 'NOT_INVITED', 'Email ini belum diundang ke CSSE. Hubungi Owner/Admin.')
   }
   if (user.status === 'DEACTIVATED')
