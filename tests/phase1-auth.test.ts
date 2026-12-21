@@ -92,7 +92,8 @@ describe('login password', () => {
   })
 
   it('Email tidak diundang ditolak + audit LOGIN_REJECTED', async () => {
-    await expect(loginWithPassword('asing@gmail.com', 'apapun123')).rejects.toMatchObject({ code: 'NOT_INVITED' })
+    // Same answer as a wrong password, so the form does not reveal which emails are registered.
+    await expect(loginWithPassword('asing@gmail.com', 'apapun123')).rejects.toMatchObject({ code: 'INVALID_CREDENTIALS', message: 'Email atau password salah.' })
     const [a] = await auditActions({ action: 'LOGIN_REJECTED' })
     expect(a.actor_email).toBe('asing@gmail.com')
     expect(a.metadata).toMatchObject({ reason: 'NOT_INVITED', method: 'PASSWORD' })
@@ -103,6 +104,16 @@ describe('login password', () => {
     await expect(loginWithPassword('gm@drmetz.test', 'rahasia-123')).rejects.toMatchObject({ code: 'METHOD_NOT_ALLOWED' })
     await createUser({ role: 'OWNER', email: 'own@drmetz.test', password: 'rahasia-123' })
     await expect(loginWithPassword('own@drmetz.test', 'rahasia-123')).rejects.toMatchObject({ code: 'METHOD_NOT_ALLOWED' })
+  })
+
+  it('GOOGLE_ONLY_ROLES="" lets Owner sign in with a password', async () => {
+    await createUser({ role: 'OWNER', email: 'own2@drmetz.test', password: 'rahasia-123' })
+    process.env.GOOGLE_ONLY_ROLES = ''
+    try {
+      await expect(loginWithPassword('own2@drmetz.test', 'rahasia-123')).resolves.toMatchObject({ user: { email: 'own2@drmetz.test' } })
+    } finally {
+      delete process.env.GOOGLE_ONLY_ROLES
+    }
   })
 
   it('Password salah → LOGIN_FAILED; setelah 5x akun terkunci, password benar pun ditolak', async () => {

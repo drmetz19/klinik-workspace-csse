@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { requireUser } from '@/lib/session'
+import { requireUser, sp as readSearchParams } from '@/lib/session'
 import { guard } from '@/lib/page-guard'
 import { getOrder, isProcurement } from '@/server/services/orders'
 import { AccessDenied } from '@/components/AccessDenied'
@@ -14,7 +14,7 @@ import { DIRECTION_LABEL, fmtQty, ORDER_SOURCE } from '@/lib/order-labels'
 export default async function OrderDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ msg?: string; err?: string }> }) {
   const user = await requireUser()
   const { id } = await params
-  const sp = await searchParams
+  const q = await readSearchParams(searchParams)
   const result = await guard(() => getOrder(user, id))
   if (!result.ok) return <AccessDenied message={result.message} />
   const o = result.data
@@ -25,7 +25,7 @@ export default async function OrderDetailPage({ params, searchParams }: { params
 
   return (
     <>
-      <div className="no-print"><Flash msg={sp.msg} err={sp.err} /></div>
+      <div className="no-print"><Flash msg={q.get('msg')} err={q.get('err')} /></div>
       <div className="crumbs no-print"><Link href="/orders">Pesanan Barang</Link> <Icon name="chevron_right" size={13} /> <span>{o.poNumber}</span></div>
       <div className="page-head no-print">
         <div>

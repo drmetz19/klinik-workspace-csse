@@ -8,8 +8,19 @@ export const config = {
   get appUrl() {
     return process.env.APP_URL ?? 'http://localhost:3000'
   },
-  get identityProvider(): 'local' | 'supabase' {
-    return process.env.IDENTITY_PROVIDER === 'supabase' ? 'supabase' : 'local'
+  /** native = passwords in our own DB + Google OAuth directly (production on Cloudflare); supabase = legacy GoTrue. */
+  get identityProvider(): 'local' | 'supabase' | 'native' {
+    const v = process.env.IDENTITY_PROVIDER
+    return v === 'supabase' || v === 'native' ? v : 'local'
+  },
+  googleOAuth: {
+    get clientId() { return process.env.GOOGLE_OAUTH_CLIENT_ID ?? '' },
+    get clientSecret() { return process.env.GOOGLE_OAUTH_CLIENT_SECRET ?? '' },
+  },
+  /** Cloudflare R2 bucket binding name for uploaded documents, and the secret that signs upload/download links. */
+  storage: {
+    get provider(): 'r2' | 'supabase' { return process.env.STORAGE_PROVIDER === 'r2' ? 'r2' : 'supabase' },
+    get signingSecret() { return process.env.STORAGE_SIGNING_SECRET ?? '' },
   },
   get allowDevIdp() {
     return process.env.CSSE_ALLOW_DEV_IDP === '1'
@@ -49,5 +60,10 @@ export const config = {
     resetTokenMinutes: 60,
     /** Password default akun divisi = <NamaDivisi><suffix>, mis. Finance@DrMetz2026. */
     defaultPasswordSuffix: '@DrMetz2026',
+    /** Roles that must sign in with Google. GOOGLE_ONLY_ROLES="" allows password for every role. */
+    get googleOnlyRoles(): Set<string> {
+      const v = process.env.GOOGLE_ONLY_ROLES
+      return new Set((v ?? 'OWNER,GM').split(',').map((r) => r.trim().toUpperCase()).filter(Boolean))
+    },
   },
 }

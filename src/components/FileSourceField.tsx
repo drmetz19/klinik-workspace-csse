@@ -92,7 +92,7 @@ export function FileSourceField({ defaultSource, defaultUrl, existingFile }: {
     xhr.current = req
     req.open('PUT', signed.uploadUrl)
     req.setRequestHeader('Content-Type', mimeType)
-    req.setRequestHeader('x-upsert', 'false')
+    if (!signed.uploadUrl.startsWith('/')) req.setRequestHeader('x-upsert', 'false')
     req.upload.onprogress = (e) => e.lengthComputable && setProgress(Math.round((e.loaded / e.total) * 100))
     req.onload = () => {
       if (req.status >= 200 && req.status < 300) {

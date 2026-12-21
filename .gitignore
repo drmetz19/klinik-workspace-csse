@@ -6,3 +6,6 @@ node_modules
 next-env.d.ts
 .smoke
 scripts/.shot.ts
+.open-next
+.wrangler
+.dev.vars

@@ -3,6 +3,7 @@ import { getSessionUser } from './services/auth'
 import { isServiceError, ServiceError } from './errors'
 import type { IdentityContext } from './context'
 import { config } from './config'
+import { signFlash } from './flash'
 
 export const SESSION_COOKIE = 'csse_session'
 
@@ -73,6 +74,7 @@ export function safeReturnTo(v: unknown, fallback: string) {
 export function redirect303(req: Request, path: string, params: Record<string, string | undefined> = {}) {
   const url = new URL(path, publicOrigin(req))
   for (const [k, v] of Object.entries(params)) if (v !== undefined) url.searchParams.set(k, v)
+  if (params.msg !== undefined || params.err !== undefined) url.searchParams.set('fs', signFlash(params.msg, params.err))
   return NextResponse.redirect(url, 303)
 }
 
@@ -126,6 +128,7 @@ function refererPath(req: Request) {
     const u = new URL(ref)
     u.searchParams.delete('err')
     u.searchParams.delete('msg')
+    u.searchParams.delete('fs')
     return u.pathname + u.search
   } catch {
     return null
